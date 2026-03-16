@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Countdown Timer – Set Your Event</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+        integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital@1&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap");
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #edeaff;
+      font-family: "Courier Prime", monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .countdown-container {
+      width: 90%;
+      max-width: 620px;
+      background-image: linear-gradient(rgba(0,0,0,0.78), rgba(0,0,0,0.78)),
+                        url("https://img.rawpixel.com/private/static/images/website/2022-05/rm422-076-x.jpg?w=1200&h=1200&dpr=1&fit=clip&crop=default&fm=jpg&q=75&vib=3&con=3&usm=15&cs=srgb&bg=F4F4F3&ixlib=js-2.2.1&s=444e119094ef45a3248aa529fb696b2b");
+      background-size: cover;
+      background-position: center;
+      text-align: center;
+      padding: 40px 25px;
+      color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 25px;
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    }
+
+    .setup {
+      margin-bottom: 35px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    input, button {
+      padding: 12px 18px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+
+    input[type="text"] {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    input[type="text"]::placeholder {
+      color: rgba(255,255,255,0.6);
+    }
+
+    input[type="datetime-local"] {
+      background: rgba(255,255,255,0.9);
+      color: #222;
+    }
+
+    button.set-btn {
+      background: #ff4757;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.set-btn:hover {
+      background: #e84118;
+      transform: translateY(-2px);
+    }
+
+    #event-title {
+      font-size: 1.6rem;
+      margin: 20px 0 35px;
+      min-height: 1.6em;
+      opacity: 0.95;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+    }
+
+    .timer-display {
+      font-size: 4.5rem;
+      font-weight: bold;
+      letter-spacing: 8px;
+      margin: 20px 0 40px;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+    }
+
+    .labels {
+      display: flex;
+      justify-content: center;
+      gap: 70px;
+      font-size: 1.15rem;
+      opacity: 0.85;
+      margin-top: -25px;
+      margin-bottom: 45px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 55px;
+    }
+
+    .controls div {
+      width: 65px;
+      height: 65px;
+      background: rgba(255,255,255,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #111;
+      box-shadow: 0 8px 22px rgba(220, 20, 60, 0.35);
+      cursor: pointer;
+      transition: all 0.22s;
+      transform: scale(1.05);
+    }
+
+    .controls div:hover {
+      transform: scale(1.22);
+      background: white;
+    }
+
+    .controls i {
+      font-size: 1.9rem;
+    }
+
+    .finished {
+      font-size: 3.2rem;
+      color: #ff4d4d;
+      font-weight: bold;
+      animation: pulse 1.8s infinite;
+      text-shadow: 0 0 25px rgba(255, 77, 77, 0.9);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 2.4rem; }
+      .timer-display { font-size: 3.2rem; letter-spacing: 5px; }
+      .labels { gap: 35px; font-size: 1rem; }
+      .controls div { width: 55px; height: 55px; }
+      .controls i { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="countdown-container">
+    <h1>Countdown Timer</h1>
+
+    <div class="setup" id="setup">
+      <input type="text" id="eventName" placeholder="Event name (optional)" />
+      <input type="datetime-local" id="targetDate" required />
+      <button class="set-btn" onclick="setAndStart()">Set & Start</button>
+    </div>
+
+    <div id="event-title"></div>
+
+    <div class="timer-display" id="timer">00 : 00 : 00 : 00</div>
+
+    <div class="labels">
+      <span>Days</span>
+      <span>Hours</span>
+      <span>Minutes</span>
+      <span>Seconds</span>
+    </div>
+
+    <div class="controls" id="controls" style="display:none;">
+      <div onclick="startTimer()"><i class="fa-solid fa-play"></i></div>
+      <div onclick="stopTimer()"><i class="fa-solid fa-circle-stop"></i></div>
+      <div onclick="resetTimer()"><i class="fa-solid fa-rotate-left"></i></div>
+    </div>
+  </div>
+
+  <script>
+    let targetTime = null;
+    let interval = null;
+    let isRunning = false;
+
+    const timerEl     = document.getElementById("timer");
+    const titleEl     = document.getElementById("event-title");
+    const setupEl     = document.getElementById("setup");
+    const controlsEl  = document.getElementById("controls");
+
+    function pad(num) {
+      return num < 10 ? "0" + num : num;
+    }
+
+    function updateDisplay() {
+      if (!targetTime) return;
+
+      const now = Date.now();
+      const diff = targetTime - now;
+
+      if (diff <= 0) {
+        stopTimer();
+        timerEl.classList.add("finished");
+        timerEl.textContent = "EVENT REACHED!";
+        return;
+      }
+
+      const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      timerEl.textContent = `${pad(days)} : ${pad(hours)} : ${pad(minutes)} : ${pad(seconds)}`;
+    }
+
+    function setAndStart() {
+      const dateInput = document.getElementById("targetDate").value;
+      const eventName = document.getElementById("eventName").value.trim() || "Your Event";
+
+      if (!dateInput) {
+        alert("Please select a date and time!");
+        return;
+      }
+
+      targetTime = new Date(dateInput).getTime();
+
+      if (isNaN(targetTime) || targetTime <= Date.now()) {
+        alert("Please choose a future date/time!");
+        return;
+      }
+
+      titleEl.textContent = `Countdown to: ${eventName}`;
+      setupEl.style.display = "none";
+      controlsEl.style.display = "flex";
+
+      updateDisplay();           // immediate first update
+      interval = setInterval(updateDisplay, 1000);
+      isRunning = true;
+    }
+
+    function startTimer() {
+      if (isRunning || !targetTime) return;
+      updateDisplay();
+      interval = setInterval(updateDisplay, 1000);
+      isRunning = true;
+    }
+
+    function stopTimer() {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      stopTimer();
+      targetTime = null;
+      timerEl.classList.remove("finished");
+      timerEl.textContent = "00 : 00 : 00 : 00";
+      titleEl.textContent = "";
+      setupEl.style.display = "flex";
+      controlsEl.style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
